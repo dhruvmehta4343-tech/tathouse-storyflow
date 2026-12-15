@@ -1,0 +1,109 @@
+/* Print stylesheets: Call Sheet, Storyboard pages, Compact Sides. */
+
+@page { margin: 12mm; }
+
+@media print {
+  :root { --print-ink: #000; }
+
+  html, body { background: #fff !important; color: #000 !important; }
+
+  /* Chrome off, document fills the page. */
+  .sidebar, .topbar, .statusbar, .toasts, .modal-root, .view-tools, .blk-tools,
+  .mode-switch, .filter-row, .add-photo, .drag-ico, .tag-pop, .presentation,
+  .no-print { display: none !important; }
+
+  .app { display: block !important; }
+  .main { display: block !important; }
+  .view { overflow: visible !important; padding: 0 !important; max-width: none !important; }
+  .view-title { font-size: 14pt; margin-bottom: 4mm; }
+  .crumb { color: #444; }
+
+  /* ---- Call Sheet: crisp black-and-white studio gridlines ---- */
+  .doc {
+    background: #fff !important; color: #000 !important; border: 0; border-radius: 0;
+    padding: 0; max-width: none;
+  }
+  .doc .doc-top { border-bottom: 2.5pt solid #000; }
+  .doc h1 { font-size: 17pt; }
+  .doc .doc-sub { color: #222; font-size: 9pt; }
+  .doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8mm; }
+  .doc-row { border-bottom: .5pt solid #000; padding: 1.4mm 0; font-size: 9.5pt; }
+  .doc-row .dl { color: #000; font-size: 8pt; }
+  .doc h4 {
+    border-bottom: 1.5pt solid #000; font-size: 9pt; margin: 5mm 0 2mm;
+    page-break-after: avoid;
+  }
+  .doc table { border-collapse: collapse; font-size: 9pt; page-break-inside: auto; }
+  .doc tr { page-break-inside: avoid; }
+  .doc th {
+    background: #fff !important; color: #000; border: 1pt solid #000;
+    padding: 1.4mm 2mm; font-size: 7.5pt; letter-spacing: .06em;
+  }
+  .doc td { border: 1pt solid #000; padding: 1.4mm 2mm; }
+  .doc .note { background: #fff; border: 1pt solid #000; color: #000; }
+  .doc .badge, .doc .pill { border: 1pt solid #000; color: #000; background: #fff; }
+
+  /* ---- Storyboard pages: 3x2 or 2x2 grid per page ---- */
+  .print-grid-3x2 {
+    display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 4mm;
+    padding: 0 !important; columns: auto !important;
+  }
+  .print-grid-2x2 {
+    display: grid !important; grid-template-columns: repeat(2, 1fr); gap: 5mm;
+    padding: 0 !important; columns: auto !important;
+  }
+  .print-grid-3x2 .frame, .print-grid-2x2 .frame {
+    background: #fff !important; border: 1pt solid #000 !important; border-radius: 0;
+    page-break-inside: avoid; cursor: default;
+  }
+  .print-grid-3x2 .frame-img, .print-grid-2x2 .frame-img {
+    aspect-ratio: 16 / 9 !important;
+    background: #EDEDED !important; border-bottom: 1pt solid #000;
+  }
+  .print-grid-3x2 .frame-img .stub-num, .print-grid-2x2 .frame-img .stub-num { color: #666; font-size: 16pt; }
+  .print-grid-3x2 .frame-img .size-tag, .print-grid-2x2 .frame-img .size-tag {
+    background: #fff; border: 1pt solid #000; color: #000; font-size: 7pt;
+  }
+  .print-grid-3x2 .frame-img .done-tag, .print-grid-2x2 .frame-img .done-tag { display: none; }
+  .print-grid-3x2 .frame-body, .print-grid-2x2 .frame-body { padding: 2mm 2.5mm; }
+  .print-grid-3x2 .frame-body .note, .print-grid-2x2 .frame-body .note { color: #000; font-size: 8.5pt; }
+  .print-grid-2x2 .frame-body .note { font-size: 9.5pt; }
+  .print-grid-3x2 .pill, .print-grid-2x2 .pill { border: .8pt solid #000; color: #000; background: #fff; font-size: 7pt; }
+
+  /* ---- Stripboard print ---- */
+  .strip-layout { display: block !important; }
+  .boneyard { display: none !important; }
+  .days-row { display: block !important; }
+  .day-col { page-break-after: always; border: 1pt solid #000; }
+  .strip { color: #000 !important; border: 1pt solid #000 !important; }
+
+  /* ---- Compact Sides: 2-up / half page ---- */
+  .sides-doc { background: #fff !important; color: #000 !important; padding: 0; }
+  .sides-doc .sides-cover { border: 1.5pt solid #000; margin-bottom: 4mm; page-break-after: avoid; }
+  .sides-doc .sides-scene {
+    font-size: 8.4pt; line-height: 1.35; padding-top: 2.5mm; margin-top: 3mm;
+    border-top: 1pt solid #000; page-break-inside: avoid;
+  }
+  body.sides-two-up .sides-doc .sides-scene { columns: 2; column-gap: 8mm; }
+  body.sides-two-up .sides-doc .sides-scene .blk { break-inside: avoid; }
+
+  /* ---- Locations / crew / budget / continuity ---- */
+  .loc-grid, .crew-grid, .frames { display: block !important; columns: auto !important; }
+  .loc-card, .crew-card { page-break-inside: avoid; border: 1pt solid #000; margin-bottom: 4mm; }
+  table.grid { border-collapse: collapse; font-size: 8.5pt; }
+  table.grid th, table.grid td { border: 1pt solid #000; color: #000; background: #fff !important; }
+  .kanban { display: block !important; }
+  .kb-col { page-break-inside: avoid; border: 1pt solid #000; margin-bottom: 4mm; }
+  .bar { background: #ddd !important; }
+  .bar i { background: #000 !important; }
+
+  /* ---- Continuity log ---- */
+  .cont-shot { border: 1pt solid #000 !important; margin-bottom: 3mm; page-break-inside: avoid; }
+  .cont-shot .takes { border-top: 1pt solid #000 !important; }
+  .cont-shot .btn, .take-row .btn { display: none !important; }
+  .take-row { border-bottom: 1pt solid #C9CFD8 !important; }
+  .take-row.circled { color: #000 !important; }
+  .take-row.circled .tk-num { border: 2pt solid #000; }
+  .scene-progress { display: grid !important; grid-template-columns: 1fr 1fr; }
+  .scene-progress > .panel { border: 1pt solid #000; page-break-inside: avoid; }
+}
