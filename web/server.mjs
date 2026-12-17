@@ -1,18 +1,18 @@
 /* TATHOUSE StoryFlow — web host.
  *
- * Runs the *same* built-in Postgres (PGlite) that the desktop app uses, plus the same
- * schema and seed, and serves the built UI (dist/) alongside a small HTTP API. The
- * browser-side bridge (ui/src/web-bridge.mjs) installs a fetch-based globalThis.studioflow
- * with the exact surface preload.cjs exposes, so the identical views get real, persistent
- * CRUD over HTTP instead of the in-memory preview.
+ * Runs the built-in Postgres (PGlite) with the same schema and seed the views
+ * expect, and serves the built UI (dist/) alongside a small HTTP API. The
+ * browser-side bridge (ui/src/web-bridge.mjs) installs a fetch-based
+ * globalThis.studioflow with the surface the views call, so the identical views
+ * get real, persistent CRUD over HTTP instead of the in-memory preview.
  *
  * No new dependencies: Node's http server + the PGlite package already in node_modules.
  *
  *   node web/server.mjs            # http://0.0.0.0:8080  (PORT / HOST to override)
  *
- * The database is kept in its own folder (app/web-data by default) so a running desktop
- * instance and a hosted web instance never contend over the same Postgres lock file.
- * Point SF_DATA_DIR somewhere else to change it.
+ * The database is kept in its own folder (app/web-data by default) so a running
+ * local instance and a hosted instance never contend over the same Postgres lock
+ * file. Point SF_DATA_DIR somewhere else to change it.
  */
 
 import http from 'node:http';
@@ -45,8 +45,8 @@ const json = (res, code, body) => {
   res.end(JSON.stringify(body));
 };
 
-/* The HTTP endpoints answer exactly the shapes preload.cjs's IPC handlers return,
- * so the renderer needs no view changes: */
+/* The HTTP endpoints answer exactly the shapes the bridge surface (web-bridge.mjs)
+ * promises, so the views need no changes: */
 const api = {
   '/api/query': async (body) => {
     const res = await db.query(positional(body.sql), body.params || []);
@@ -82,8 +82,8 @@ const api = {
     const file = path.join(dir, `${stamp}-${safeName}`);
     fs.writeFileSync(file, Buffer.from(body.dataBase64 || '', 'base64'));
     const rel = path.relative(uploadsDir, file).replace(/\\/g, '/');
-    /* In the browser a same-origin /uploads/... url is directly loadable; the desktop
-     * build instead hands the view an sfupload:// url for its privileged protocol. */
+    /* In the browser a same-origin /uploads/... url is directly loadable; older
+     * rows that stored a legacy sfupload:// url are rewritten by web-bridge.mjs. */
     return { url: `/uploads/${rel}`, bytes: fs.statSync(file).size };
   },
   '/api/meta': async () => ({

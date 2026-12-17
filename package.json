@@ -3,15 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "main": "main.mjs",
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:static": "node scripts/build.mjs --static",
-    "start": "electron .",
     "web": "node web/server.mjs"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.3",
-    "electron": "^45.7.0"
+    "@electric-sql/pglite": "^0.6.3"
   }
 }

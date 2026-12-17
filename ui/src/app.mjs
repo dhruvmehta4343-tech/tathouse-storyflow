@@ -113,17 +113,23 @@ const navScrimEl = document.getElementById('nav-scrim');
 navScrimEl.addEventListener('click', () => appEl.classList.remove('nav-open'));
 function closeNav() { appEl.classList.remove('nav-open'); }
 
-function closeMenus() { document.querySelectorAll('.proj-menu, .quickadd-menu').forEach((n) => n.remove()); }
+let outsideHandler = null;
+function closeMenus() {
+  document.querySelectorAll('.proj-menu, .quickadd-menu').forEach((n) => n.remove());
+  if (outsideHandler) document.removeEventListener('click', outsideHandler);
+  outsideHandler = null;
+}
 function anchorMenu(anchorHTML, className, items) {
   closeMenus();
   const wrap = document.createElement('div');
-  wrap.className = anchorHTML;
+  wrap.className = className;
   wrap.innerHTML = items;
   const anchor = topbarEl.querySelector(anchorHTML === 'proj-switch' ? '.proj-switch' : '.quickadd');
   anchor.append(wrap);
   wrap.querySelectorAll('.row').forEach((row) => row.addEventListener('click', () => { closeMenus(); row.dataset.on?.(); }));
-  setTimeout(() => document.addEventListener('click', outside, { once: true }), 0);
-  function outside(e) { if (!wrap.contains(e.target)) closeMenus(); }
+  // Deferred so the click that opened this menu does not close it again.
+  outsideHandler = (e) => { if (!wrap.contains(e.target)) closeMenus(); };
+  setTimeout(() => document.addEventListener('click', outsideHandler), 0);
 }
 
 function openProjectMenu() {

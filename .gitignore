@@ -7,3 +7,6 @@ data-probe/
 .impeccable/
 dist/
 *.log
+
+.vercel
+.env*

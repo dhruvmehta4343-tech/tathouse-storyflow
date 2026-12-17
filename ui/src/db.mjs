@@ -1,8 +1,9 @@
 /* Database access.
- * Inside the built program every query goes to the built-in Postgres (PGlite) running in
- * the main process, reached through the preload bridge. When the same files are opened as
- * a plain static preview there is no bridge, so an in-memory copy of the seeded sample data
- * (written next to the build by scripts/build.mjs) keeps every view usable. */
+ * Every query goes to the built-in Postgres (PGlite) on the web host, reached through the
+ * fetch-based bridge installed by web-bridge.mjs (globalThis.studioflow). When the files
+ * are opened as a plain static preview there is no bridge, so an in-memory copy of the
+ * seeded sample data (written next to the build by scripts/build.mjs) keeps every view
+ * usable. */
 
 const bridge = globalThis.studioflow;
 export const hasBridge = !!bridge && typeof bridge.query === 'function';

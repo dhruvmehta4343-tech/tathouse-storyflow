@@ -1,13 +1,12 @@
 /* Browser-side bridge for the web host.
  *
- * Inside the desktop app, preload.cjs already exposes globalThis.studioflow, so this
- * module does nothing and exits. When the same build is served by web/server.mjs there
- * is no preload, and this installs a fetch-based globalThis.studioflow with the *exact*
- * surface the desktop bridge has — so db.mjs and every view keep working unchanged and
- * talk to the real Postgres over HTTP instead of the in-memory preview.
+ * web/server.mjs serves the built UI with no other bridge installed, so this module
+ * installs a fetch-based globalThis.studioflow — the surface db.mjs and every view
+ * expect — and talks to the real Postgres over HTTP instead of the in-memory preview.
  *
- * Load it as a plain module before app.mjs (index.html). It is asynchronous-safe: the
- * endpoints it wires are all already awaited by db.mjs.
+ * It is loaded by index.html as a plain module before app.mjs. A static preview build
+ * strips the tag (scripts/build.mjs --static), so this never runs there. The endpoints
+ * it wires are all already awaited by db.mjs.
  */
 
 const api = async (path, body) => {
@@ -30,14 +29,14 @@ const api = async (path, body) => {
   return res.json();
 };
 
-/* The desktop bridge answers sfupload:// urls through a privileged protocol. The web
- * host serves the same bytes on the ordinary /uploads/ path, so a url that came back as
- * sfupload:// (or an older row that stored one) is rewritten to its web equivalent. */
+/* Upload urls stored before the web host existed use a legacy sfupload:// scheme; the
+ * web host serves the same bytes on the ordinary /uploads/ path, so any such url is
+ * rewritten to its web equivalent. */
 const normalizeUrl = (u) =>
   typeof u === 'string' && u.startsWith('sfupload://') ? '/uploads/' + u.slice('sfupload://'.length).replace(/^\/+/, '') : u;
 
 function install() {
-  if (globalThis.studioflow) return; // desktop preload is already here
+  if (globalThis.studioflow) return; // a bridge is already installed
   globalThis.studioflow = {
     query: (sql, params) => api('/api/query', { sql, params }),
     exec: (sql, params) => api('/api/exec', { sql, params }),

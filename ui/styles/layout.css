@@ -319,6 +319,16 @@
   .proj-switch-btn { max-width: 128px; }
   .proj-switch-btn .p-meta { display: none; }
 
+  /* Header menus span the topbar instead of hanging off a 128px anchor. */
+  .proj-menu, .quickadd-menu {
+    position: fixed;
+    top: var(--topbar-h);
+    left: 10px;
+    right: 10px;
+    width: auto;
+    min-width: 0;
+  }
+
   .view { padding: 12px 10px 18px; }
   .field-row { grid-template-columns: 1fr; }
 

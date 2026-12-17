@@ -49,7 +49,7 @@ function copyUi() {
 // A static host (e.g. Vercel) has no /api/* backend. index.html loads
 // src/web-bridge.mjs, which fetches /api/* and would 404. Drop that tag so db.mjs
 // detects no globalThis.studioflow and serves the UI from preview-data.json instead.
-// The web host and Electron keep the tag (their preload/server installs the bridge).
+// The web host keeps the tag (web/server.mjs installs the bridge).
 function stripWebBridge() {
   const html = path.join(distDir, 'index.html');
   let text = fs.readFileSync(html, 'utf8');
