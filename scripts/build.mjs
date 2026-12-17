@@ -44,6 +44,22 @@ function copyUi() {
   console.log(`copied ${n} ui file(s) to ${rel(distDir)}`);
 }
 
+/* ---------- 1b. static build: run on preview data, not a live server ---------- */
+
+// A static host (e.g. Vercel) has no /api/* backend. index.html loads
+// src/web-bridge.mjs, which fetches /api/* and would 404. Drop that tag so db.mjs
+// detects no globalThis.studioflow and serves the UI from preview-data.json instead.
+// The web host and Electron keep the tag (their preload/server installs the bridge).
+function stripWebBridge() {
+  const html = path.join(distDir, 'index.html');
+  let text = fs.readFileSync(html, 'utf8');
+  const re = /\s*<script\b[^>]*\bsrc=["']src\/web-bridge\.mjs["'][^>]*>\s*<\/script>/;
+  if (!re.test(text)) throw new Error('static: web-bridge script tag not found in index.html');
+  text = text.replace(re, '');
+  fs.writeFileSync(html, text);
+  console.log('static build: web-bridge script removed — UI runs on preview-data.json');
+}
+
 /* ---------- 2. check every referenced asset resolves ---------- */
 
 const REF = /(?:href|src)=["']([^"'#]+)["']/gi;
@@ -127,8 +143,11 @@ async function snapshot() {
 
 /* ---------- go ---------- */
 
+const staticBuild = process.argv.includes('--static');
+
 try {
   copyUi();
+  if (staticBuild) stripWebBridge();
   checkAssets();
   const info = await snapshot();
   console.log(`build ok — ${info.tables} tables, ${info.projects} project(s)`);

@@ -6,6 +6,7 @@
   "main": "main.mjs",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:static": "node scripts/build.mjs --static",
     "start": "electron .",
     "web": "node web/server.mjs"
   },

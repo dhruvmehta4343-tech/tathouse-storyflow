@@ -1,3 +1,4 @@
+/* Hallmark · posture: committed · theme: custom · shape: app screen · redesign: polish · copy: verbatim */
 /* Sides on screen: the day's scenes set like screenplay pages, on paper white.
  * Block indents mirror the editor's .blk rules so Sides and Script read alike.
  * The print half of this lives in print.css (Compact Sides, 2-up / half page). */
@@ -8,27 +9,27 @@
 
 .sides-doc { min-width: 0; }
 .sides-cover h2 { margin: 0 0 6px; font-size: 16px; letter-spacing: .02em; }
-.sides-cover .cv-line { font-size: 12.5px; color: #35404E; margin-top: 3px; }
+.sides-cover .cv-line { font-size: 12.5px; color: var(--sides-muted); margin-top: 3px; }
 .sides-cover .cv-cast { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 
 .sides-scene-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
-.sides-scene-head b { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
+.sides-scene-head b { font-family: var(--mono); font-size: 11.5px; letter-spacing: .02em; font-weight: 600; }
 .sides-scene .sl { flex: 1 1 100%; }
 .sides-scene .blk { white-space: pre-wrap; margin: 0; }
 .sides-scene .blk + .blk { margin-top: 3px; }
 
 /* Pills on paper have to read on paper. */
-.sides-cover .pill { background: #EDEFF3; border-color: #C9CFD8; color: #12151A; }
+.sides-cover .pill { background: var(--sides-pill-bg); border-color: var(--sides-pill-border); color: var(--sides-pill-text); }
 
 /* Side panel hints. */
-.sides-side .cv-line { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+.sides-side .cv-line { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
 .sides-side .cv-line b { color: var(--ink); }
-.sides-side .note { font-size: 12px; color: var(--ink-3); }
+.sides-side .note { font-size: 12px; color: var(--ink-faint); }
 
 /* Indents match ui/src/views/sides.mjs block types, on paper rather than in a textarea. */
-.sides-scene .blk[data-type="Scene Heading"] { text-transform: uppercase; font-weight: 700; letter-spacing: .04em; }
+.sides-scene .blk[data-type="Scene Heading"] { text-transform: none; font-weight: 600; letter-spacing: .02em; font-size: 11.5px; }
 .sides-scene .blk[data-type="Character"] { text-transform: uppercase; padding-left: 34%; }
-.sides-scene .blk[data-type="Parenthetical"] { padding-left: 25%; color: #35404E; }
+.sides-scene .blk[data-type="Parenthetical"] { padding-left: 25%; color: var(--sides-muted); }
 .sides-scene .blk[data-type="Dialogue"] { padding-left: 42%; padding-right: 8%; }
 .sides-scene .blk[data-type="Transition"] { text-transform: uppercase; text-align: right; padding-right: 2%; }
-.sides-scene .blk[data-type="Action"] { color: #12151A; }
+.sides-scene .blk[data-type="Action"] { color: var(--sides-text); }

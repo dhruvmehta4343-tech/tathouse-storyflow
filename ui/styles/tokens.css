@@ -1,0 +1,233 @@
+/* Hallmark · posture: committed · theme: custom · shape: app screen · redesign: polish · copy: verbatim */
+
+:root {
+  /* ---- Core surfaces (from base.css) ---- */
+  --bg: #0F1115;
+  --bg-floor: #14171C;
+  --panel: #181B20;
+  --panel-raised: #1D2127;
+  --hairline: #2A2F3A;
+  --hairline-soft: #232833;
+
+  /* ---- Ink / text (from base.css) ---- */
+  --ink: #E4E7EC;
+  --ink-muted: #A7B0BE;
+  --ink-faint: #6E7787;
+
+  /* ---- Brand accents (DESIGN.md) ---- */
+  --tape: #F59E0B;
+  --tape-hover: #FFB02A;
+  --tape-ink: #17130A;
+  --greenlight: #10B981;
+  --red-head: #EF4444;
+  --script-blue: #3B82F6;
+  --slate-violet: #8B5CF6;
+
+  /* ---- Strip tokens (from DESIGN.md) ---- */
+  --strip-int-day: #F4F1E8;
+  --strip-ext-day: #F7D774;
+  --strip-int-night: #7FA7E8;
+  --strip-ext-night: #5FC08D;
+
+  /* ---- UI chrome ---- */
+  --banner-height: 48px;
+
+  /* ---- Interactive / hover literals (from base.css, views.css, layout.css, sides.css) ---- */
+  --hover-surface: #1C2027;
+  --sep-print: #2E3542;
+  --menu-hover: #20242C;
+
+  /* ---- Additional tokens for layout.css fixes ---- */
+  --white-14: rgba(255,255,255,.14);
+  --bg-hover: #1C2027;
+  --tape-12: rgba(245,158,11,.12);
+
+  /* ---- Semi-transparent overlays (from base.css, layout.css) ---- */
+  --overlay-tape-14: rgba(245,158,11,.14);
+  --overlay-tape-0: rgba(245,158,11,0);
+  --overlay-white-14: rgba(255,255,255,.14);
+  --overlay-tape-12: rgba(245,158,11,.12);
+  --scrim-modal: rgba(4,6,9,.72);
+  --scrim-nav: rgba(4,6,9,.55);
+
+  /* ---- Layout / views additional tokens ---- */
+  --chip-on-bg: rgba(245,158,11,.12);
+  --toast-undo-hover: rgba(245,158,11,.14);
+
+  /* ---- Input / focus literals (from base.css, layout.css) ---- */
+  --input-bg: #101318;
+  --focus-ring: #F59E0B;
+
+  /* ---- Additional hover / state literals (from views.css, sides.css) ---- */
+  --panel-hover: #1D2127;
+  --hairline-hover: #2E3542;
+  --bg-elevated: #1B1F26;
+  --card-hover: #20242C;
+
+  /* ---- Print-only tokens (from print.css) ---- */
+  --print-ink: #111315;
+  --print-paper: #FDFDFD;
+  --print-muted: #444;
+  --print-subtle: #222;
+  --print-frame: #666;
+  --print-frame-bg: #EDEDED;
+  --print-border: #ddd;
+  --print-border-strong: #C9CFD8;
+  --print-badge-bg: #FDFDFD;
+
+  /* ---- Additional rgba tokens for views.css ---- */
+  --tape-10: rgba(245,158,11,.1);
+  --tape-14: rgba(245,158,11,.14);
+  --tape-40: rgba(245,158,11,.4);
+  --greenlight-10: rgba(16,185,129,.10);
+  --greenlight-14: rgba(16,185,129,.14);
+  --greenlight-24: rgba(16,185,129,.24);
+  --greenlight-40: rgba(16,185,129,.4);
+  --greenlight-45: rgba(16,185,129,.45);
+  --bg-overlay-82: rgba(15,17,21,.82);
+  --greenlight-25: rgba(16,185,129,0.25);
+  --tape-18: rgba(245,158,11,0.18);
+  --white-18: rgba(255,255,255,.18);
+
+  /* ---- Button / badge / kpi rgba tokens (from base.css) ---- */
+  --red-head-12: rgba(239,68,68,.12);
+  --red-head-14: rgba(239,68,68,.14);
+  --red-head-22: rgba(239,68,68,.22);
+  --red-head-40: rgba(239,68,68,.4);
+  --red-head-42: rgba(239,68,68,.42);
+  --script-blue-14: rgba(59,130,246,.14);
+  --script-blue-40: rgba(59,130,246,.4);
+  --slate-violet-14: rgba(139,92,246,.14);
+  --slate-violet-40: rgba(139,92,246,.4);
+
+  /* ---- Revision / category colors (from views.css) ---- */
+  --revision-pink: #F9A8D4;
+  --cat-cast: #FCA5A5;
+  --cat-cast-border: rgba(252,165,165,.4);
+  --cat-background: #93C5FD;
+  --cat-background-border: rgba(147,197,253,.4);
+  --cat-props: #FCD34D;
+  --cat-props-border: rgba(252,211,77,.4);
+  --cat-wardrobe: #C4B5FD;
+  --cat-wardrobe-border: rgba(196,181,253,.4);
+  --cat-vehicles: #6EE7B7;
+  --cat-vehicles-border: rgba(110,231,183,.4);
+  --cat-sfx: #FDBA74;
+  --cat-sfx-border: rgba(253,186,116,.4);
+  --cat-vfx: #67E8F9;
+  --cat-vfx-border: rgba(103,232,249,.4);
+  --cat-set: #A3E635;
+  --cat-set-border: rgba(163,230,53,.4);
+  --cat-hmu: #F9A8D4;
+  --cat-hmu-border: rgba(249,168,212,.4);
+  --cat-sound: #FDE68A;
+  --cat-sound-border: rgba(253,230,138,.4);
+  --cat-animals: #86EFAC;
+  --cat-animals-border: rgba(134,239,172,.4);
+  --cat-equipment: #CBD5E1;
+  --cat-equipment-border: rgba(203,213,225,.4);
+
+  /* ---- Frame / stub colors (from views.css) ---- */
+  --frame-stub-bg-start: #232A36;
+  --frame-stub-bg-mid: #141821;
+  --frame-stub-bg-end: #0D1014;
+  --frame-stub-num: #4E5766;
+  --frame-done-bg: rgba(16,185,129,.9);
+  --frame-done-text: #052E22;
+
+  /* ---- Strip card tokens (from views.css) ---- */
+  --strip-border: rgba(0,0,0,.35);
+  --strip-text: #12151A;
+  --strip-cast-border: rgba(0,0,0,.35);
+  --strip-eighth-bg: rgba(0,0,0,.22);
+  --strip-btn-border: rgba(0,0,0,.3);
+  --strip-btn-text: #12151A;
+  --strip-btn-bg: rgba(255,255,255,.45);
+  --strip-btn-hover-border: #12151A;
+  --strip-btn-hover-bg: rgba(255,255,255,.75);
+
+  /* ---- Banner tokens (from views.css) ---- */
+  --banner-border: rgba(245,158,11,.55);
+  --banner-bg: rgba(245,158,11,.09);
+  --banner-move-border: rgba(59,130,246,.5);
+  --banner-move-bg: rgba(59,130,246,.09);
+  --banner-move-text: #93C5FD;
+  --banner-break-border: rgba(16,185,129,.5);
+  --banner-break-bg: rgba(16,185,129,.09);
+  --banner-break-text: #6EE7B7;
+
+  /* ---- Doc / Call sheet tokens (from views.css) ---- */
+  --doc-bg: #F7F8FA;
+  --doc-text: #12151A;
+  --doc-border: #12151A;
+  --doc-sub: #4A5261;
+  --doc-row-border: #D4D8DF;
+  --doc-label: #5A6270;
+  --doc-h4-text: #12151A;
+  --doc-h4-border: #12151A;
+  --doc-th-bg: #E7EAF0;
+  --doc-th-border: #C4CAD3;
+  --doc-td-border: #C4CAD3;
+  --doc-note-bg: #EDEFF3;
+  --doc-note-border: #C9CFD8;
+  --doc-input-bg: #FEFEFE;
+  --doc-input-border: #C4CAD3;
+  --doc-input-text: #12151A;
+
+  /* ---- Call side panel tokens (from views.css) ---- */
+  --daypick-bg: #14171c;
+  --daypick-hover-border: #4d5666;
+  --check-mark-bg: #1b1f26;
+
+  /* ---- Sides doc tokens (from views.css) ---- */
+  --sides-bg: #F7F8FA;
+  --sides-text: #12151A;
+  --sides-border: #12151A;
+  --sides-muted: #35404E;
+  --sides-pill-bg: #EDEFF3;
+  --sides-pill-border: #C9CFD8;
+  --sides-pill-text: #12151A;
+
+  /* ---- Location tokens (from views.css) ---- */
+  --loc-photo-grad-1: #1B2129;
+  --loc-photo-grad-2: #232B36;
+  --loc-photo-grad-3: #161A21;
+  --loc-stub-text: #3E4757;
+  --loc-addphoto-bg: rgba(15,17,21,.85);
+
+  /* ---- Moodboard tokens (from views.css) ---- */
+  --mood-grad-start: #2A3340;
+  --mood-grad-end: #141821;
+
+  /* ---- Presentation tokens (from views.css) ---- */
+  --presentation-bg: #06080B;
+
+  /* ---- Crew avatar tokens (from views.css) ---- */
+  --avatar-grad-1: #2C3441;
+  --avatar-grad-2: #1A1F27;
+
+  /* ---- Radius & shadow (base.css owns these; --shadow-alpha lives only here) ---- */
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 10px;
+  --shadow: 0 12px 32px var(--shadow-alpha);
+  --shadow-alpha: rgba(0, 0, 0, .45);
+
+  /* ---- Typography (from DESIGN.md) ---- */
+  --font-body: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: inherit;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace;
+  --font-script: "Courier New", Courier, monospace;
+
+  --fs-body: 14px;
+  --lh-body: 1.45;
+  --fs-heading: clamp(28px, 4vw, 44px);
+  --lh-heading: 1.15;
+  --fw-heading: 600;
+  --ls-heading: -0.01em;
+  --fs-label: 11.5px;
+  --fw-label: 600;
+  --ls-label: 0.06em;
+  --fs-mono: 12.5px;
+  --fs-script: 13px;
+}

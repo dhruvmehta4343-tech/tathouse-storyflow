@@ -129,7 +129,7 @@ function anchorMenu(anchorHTML, className, items) {
 function openProjectMenu() {
   const rows = joinHtml(state.projects.map((p) => h`
     <div class="row${p.id === state.projectId ? html(' active') : html('')}" data-pid="${p.id}">
-      <span><b>${p.title}</b><br><small style="color:var(--ink-3)">${p.client_or_brand || '—'} · ${p.status}</small></span>
+      <span><b>${p.title}</b><br><small style="color:var(--ink-faint)">${p.client_or_brand || '—'} · ${p.status}</small></span>
       <span class="dot"></span></div>`));
   anchorMenu('proj-switch', 'proj-menu', unwrap(joinHtml([rows, h`
     <div class="foot"><button class="btn sm primary" data-new>＋ New project</button></div>`])));
@@ -206,10 +206,10 @@ async function route() {
 
 const errorCard = (err) => h`<div class="panel panel-pad">
   <div class="view-title">This view could not be opened</div>
-  <p class="sub" style="color:var(--ink-3);font-size:12.5px;margin-top:8px">${String(err?.message ?? err)}</p></div>`;
+  <p class="sub" style="color:var(--ink-faint);font-size:12.5px;margin-top:8px">${String(err?.message ?? err)}</p></div>`;
 const pageNotFound = (id) => h`<div class="panel panel-pad">
   <div class="view-title">Project ${id} does not exist</div>
-  <p class="sub" style="color:var(--ink-3);font-size:12.5px;margin-top:8px"><a href="#/">Back to the projects dashboard</a></p></div>`;
+  <p class="sub" style="color:var(--ink-faint);font-size:12.5px;margin-top:8px"><a href="#/">Back to the projects dashboard</a></p></div>`;
 
 function renderStatus() {
   const project = currentProject();
