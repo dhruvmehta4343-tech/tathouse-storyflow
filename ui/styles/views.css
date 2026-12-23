@@ -171,13 +171,14 @@ button.pill.bd-el:hover { border-color: var(--tape); color: var(--tape); }
 .mode-switch button { background: var(--bg-floor); border: 0; padding: 7px 13px; cursor: pointer; color: var(--ink-muted); }
 .mode-switch button.on { background: var(--tape-14); color: var(--tape); }
 .shot-scene-head {
-  display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; padding: 9px 12px;
   background: var(--panel-raised); border: 1px solid var(--hairline); border-radius: var(--radius) var(--radius) 0 0;
   cursor: pointer;
 }
+.shot-scene-head > b { white-space: nowrap; flex: none; }
 .shot-group { margin-bottom: 16px; }
-.shot-scene-head .counts { color: var(--ink-faint); font-size: 12px; }
-.shot-scene-head .truncate { flex: 1 1 auto; min-width: 0; }
+.shot-scene-head .counts { color: var(--ink-faint); font-size: 12px; white-space: nowrap; }
+.shot-scene-head .truncate { flex: 1 1 140px; min-width: 0; }
 .shot-group.folded .shot-table-wrap, .shot-group.folded .frames { display: none; }
 .shot-group.folded .shot-scene-head { border-radius: var(--radius); }
 .shot-table-wrap { border: 1px solid var(--hairline); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); overflow: auto; }
@@ -269,7 +270,7 @@ tr.drop-after { box-shadow: inset 0 -2px 0 var(--tape); }
 /* ============ 5. Call sheet / sides documents ============ */
 .doc {
   background: var(--doc-bg); color: var(--doc-text); border-radius: var(--radius);
-  padding: 22px 24px; max-width: 900px;
+  padding: 22px 24px; max-width: 900px; overflow-x: auto;
 }
 .doc h1 { font-size: 22px; }
 .doc .doc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; border-bottom: 2px solid var(--doc-border); padding-bottom: 10px; }
@@ -384,7 +385,9 @@ tr.drop-after { box-shadow: inset 0 -2px 0 var(--tape); }
 .loc-foot { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--hairline); padding-top: 10px; flex-wrap: wrap; }
 
 /* ============ 7. Moodboards ============ */
-.board-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--hairline); }
+.board-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px; padding: 10px 14px; border-bottom: 1px solid var(--hairline); }
+.board-head .panel-title, .board-head .btn-row { flex-wrap: wrap; min-width: 0; }
+.board-head .muted { white-space: nowrap; }
 .masonry { columns: 4 220px; column-gap: 12px; padding: 12px; }
 .m-item {
   break-inside: avoid; margin-bottom: 12px; background: var(--panel-raised);
@@ -442,16 +445,17 @@ tr.drop-after { box-shadow: inset 0 -2px 0 var(--tape); }
 .kb-head { padding: 10px 12px; border-bottom: 1px solid var(--hairline); display: flex; justify-content: space-between; align-items: center; }
 .kb-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
 .task-card {
-  background: var(--panel-raised); border: 1px solid var(--hairline); border-radius: 6px; padding: 9px 11px; cursor: grab; display: flex; flex-direction: column; gap: 7px; color: var(--ink);
+  position: relative; overflow: hidden;
+  background: var(--panel-raised); border: 1px solid var(--hairline); border-radius: 6px; padding: 9px 11px 9px 14px; cursor: grab; display: flex; flex-direction: column; gap: 7px; color: var(--ink);
 }
 .task-card::before {
   content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
   width: 4px;
-  border-radius: 2px 0 0 2px;
   background: var(--ink-faint);
-  margin-right: -1px;
-  margin-left: -1px;
-  height: 100%;
 }
 .task-card.p-High::before { background: var(--red-head); }
 .task-card.p-Medium::before { background: var(--tape); }
@@ -482,3 +486,10 @@ tr.drop-after { box-shadow: inset 0 -2px 0 var(--tape); }
 .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .filter-row input, .filter-row select { width: auto; min-width: 130px; }
 .hidden { display: none !important; }
+
+@media (max-width: 720px) {
+  .toolbar-sep { display: none; }
+  .doc { padding: 14px 12px; }
+  .take-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px; }
+  .take-row.take-head { display: none; }
+}

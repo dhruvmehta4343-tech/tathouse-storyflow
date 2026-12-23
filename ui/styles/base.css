@@ -76,12 +76,8 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-width: 0; accent-
 input[type="date"], input[type="time"] { color-scheme: dark; }
 textarea { resize: vertical; min-height: 68px; line-height: 1.5; }
 select {
-  appearance: none;
-  background-image: linear-gradient(45deg, transparent 50%, var(--ink-muted) 50%), linear-gradient(135deg, var(--ink-muted) 50%, transparent 50%);
-  background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%;
-  background-size: 5px 5px, 5px 5px;
-  background-repeat: no-repeat;
-  padding-right: 26px;
+  color-scheme: dark;
+  appearance: auto;
 }
 input.inline, select.inline {
   background: transparent;
@@ -219,7 +215,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 
 /* ---------- progress ---------- */
 .bar { display: block; height: 6px; border-radius: 999px; background: var(--hairline-soft); overflow: hidden; }
-.bar > i { display: block; height: 100%; background: var(--tape); border-radius: 999px; transform-origin: left; transform: scaleX(0); transition: transform .3s ease; }
+.bar > i { display: block; height: 100%; background: var(--tape); border-radius: 999px; transition: width .3s ease; }
 .bar.emerald > i { background: var(--greenlight); }
 .bar.blue > i { background: var(--script-blue); }
 
@@ -301,13 +297,15 @@ table.grid td.gap { width: 1%; }
   z-index: 60;
 }
 .toast {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   gap: 10px;
   background: var(--panel);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-sm);
-  padding: 10px 14px;
+  padding: 10px 14px 10px 18px;
   min-width: 220px;
   max-width: 380px;
   box-shadow: var(--shadow);
@@ -315,12 +313,12 @@ table.grid td.gap { width: 1%; }
 }
 .toast::before {
   content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
   width: 4px;
-  border-radius: 2px 0 0 2px;
   background: var(--tape);
-  margin-right: -1px;
-  margin-left: -1px;
-  height: 100%;
 }
 .toast-undo {
   margin-left: auto;
@@ -335,9 +333,8 @@ table.grid td.gap { width: 1%; }
   cursor: pointer;
 }
 .toast-undo:hover { background: var(--toast-undo-hover); }
-.toast.ok { border-left-color: var(--greenlight); }
-.toast.err { border-left-color: var(--red-head); }
-.toast.bad { border-left-color: var(--red-head); }
+.toast.ok::before { background: var(--greenlight); }
+.toast.err::before, .toast.bad::before { background: var(--red-head); }
 
 @media (prefers-reduced-motion: reduce) {
   .boot-mark { animation: none; opacity: 1; }

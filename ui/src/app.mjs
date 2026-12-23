@@ -114,10 +114,13 @@ navScrimEl.addEventListener('click', () => appEl.classList.remove('nav-open'));
 function closeNav() { appEl.classList.remove('nav-open'); }
 
 let outsideHandler = null;
+let outsideTimer = null;
+let escHandler = null;
 function closeMenus() {
   document.querySelectorAll('.proj-menu, .quickadd-menu').forEach((n) => n.remove());
-  if (outsideHandler) document.removeEventListener('click', outsideHandler);
-  outsideHandler = null;
+  if (outsideTimer) { clearTimeout(outsideTimer); outsideTimer = null; }
+  if (outsideHandler) { document.removeEventListener('click', outsideHandler); outsideHandler = null; }
+  if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
 }
 function anchorMenu(anchorHTML, className, items) {
   closeMenus();
@@ -126,10 +129,15 @@ function anchorMenu(anchorHTML, className, items) {
   wrap.innerHTML = items;
   const anchor = topbarEl.querySelector(anchorHTML === 'proj-switch' ? '.proj-switch' : '.quickadd');
   anchor.append(wrap);
-  wrap.querySelectorAll('.row').forEach((row) => row.addEventListener('click', () => { closeMenus(); row.dataset.on?.(); }));
+  wrap.querySelectorAll('.row').forEach((row) => row.addEventListener('click', () => closeMenus()));
   // Deferred so the click that opened this menu does not close it again.
   outsideHandler = (e) => { if (!wrap.contains(e.target)) closeMenus(); };
-  setTimeout(() => document.addEventListener('click', outsideHandler), 0);
+  escHandler = (e) => { if (e.key === 'Escape') closeMenus(); };
+  outsideTimer = setTimeout(() => {
+    outsideTimer = null;
+    document.addEventListener('click', outsideHandler);
+    document.addEventListener('keydown', escHandler);
+  }, 0);
 }
 
 function openProjectMenu() {
