@@ -92,7 +92,7 @@ function buildCallSheetDoc(d, scenes, calls) {
       ${d.extra_notes ? h`<h4>Additional Instructions</h4><div class="note">${d.extra_notes}</div>` : html('')}
 
       <div class="doc-sub call-doc-foot">
-        Generated with TATHOUSE StoryFlow · Report ${fmtTime(d.general_call_time)} ready to work.
+        Generated with TAT StudioFlow · Report ${fmtTime(d.general_call_time)} ready to work.
       </div>
     </article>`;
 }

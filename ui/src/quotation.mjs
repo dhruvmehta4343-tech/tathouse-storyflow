@@ -130,7 +130,7 @@ function buildQuoteDoc(q) {
       </div>
 
       ${q.notes ? h`<h4>Notes &amp; Terms</h4><div class="note" style="white-space:pre-line">${q.notes}</div>` : html('')}
-      <div class="doc-sub call-doc-foot">Prepared by ${q.agency_name || 'TAThouse'} via TATHOUSE StoryFlow.</div>
+      <div class="doc-sub call-doc-foot">Prepared by ${q.agency_name || 'TAThouse'} via TAT StudioFlow.</div>
     </article>`;
 }
 

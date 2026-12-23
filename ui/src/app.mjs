@@ -66,7 +66,7 @@ function renderSidebar() {
   sidebarEl.innerHTML = unwrap(h`
     <div class="side-brand">
       <img src="assets/tathouse-mark.svg" alt="TAThouse" class="side-logo">
-      <div class="side-name">TATHOUSE StoryFlow<small>Production Management</small></div>
+      <div class="side-name">TAT StudioFlow<small>Production Management</small></div>
     </div>
     <div class="side-scroll">
       ${navItem('dashboard', 'Home')}
@@ -238,7 +238,7 @@ function renderStatus() {
     <span>${state.projects.length} project${state.projects.length === 1 ? '' : 's'}</span>
     ${project ? h`<span class="sep">|</span><span>${project.title}</span>` : html('')}
     <span class="sep">|</span><span>${VIEWS[state.route.name] ?? 'Projects'}</span>
-    <span class="sep">|</span><span>TATHOUSE StoryFlow ${meta.version}</span>`);
+    <span class="sep">|</span><span>TAT StudioFlow ${meta.version}</span>`);
 }
 
 /* ---------------- self test (used by the app launcher) ---------------- */

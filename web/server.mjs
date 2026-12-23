@@ -1,4 +1,4 @@
-/* TATHOUSE StoryFlow — web host.
+/* TAT StudioFlow — web host.
  *
  * Runs the built-in Postgres (PGlite) with the same schema and seed the views
  * expect, and serves the built UI (dist/) alongside a small HTTP API. The
@@ -184,7 +184,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`TATHOUSE StoryFlow (web) running`);
+  console.log(`TAT StudioFlow (web) running`);
   console.log(`  app    http://${HOST === '0.0.0.0' || HOST === '::' ? 'localhost' : HOST}:${PORT}`);
   console.log(`  db     ${dataDir}  (Postgres / PGlite)`);
   console.log(`  uploads ${uploadsDir}`);

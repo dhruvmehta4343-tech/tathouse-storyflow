@@ -1,4 +1,4 @@
--- TATHOUSE StoryFlow production-management schema (Postgres)
+-- TAT StudioFlow production-management schema (Postgres)
 -- Every module hangs off projects.
 
 create table if not exists projects (
