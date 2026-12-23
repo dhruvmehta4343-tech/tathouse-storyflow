@@ -87,9 +87,10 @@ function haversineKm(lat1, lon1, lat2, lon2) {
 }
 
 function addDaysIso(dateStr, days) {
-  const d = dateStr ? new Date(`${dateStr}T00:00:00`) : new Date();
+  const base = dateStr || new Date().toISOString().slice(0, 10);
+  const d = new Date(`${base}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return '';
-  d.setDate(d.getDate() + days);
+  d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
@@ -211,33 +212,26 @@ export async function lookupLocationIntel(rawInput, shootDate = '') {
           .catch(() => { warnings.push('Weather forecast unavailable right now.'); });
       });
 
-    // 3. Nearest hospital via OpenStreetMap Overpass API
-    const overpassQuery = `[out:json][timeout:10];(node["amenity"="hospital"](around:10000,${lat},${lng});way["amenity"="hospital"](around:10000,${lat},${lng}););out center 15;`;
-    const hospitalPromise = fetchJson('https://overpass-api.de/api/interpreter', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-      body: `data=${encodeURIComponent(overpassQuery)}`,
-    }, 10000)
-      .then((data) => {
-        const els = data?.elements || [];
+    // 3. Nearest hospital via OpenStreetMap Nominatim bounded viewbox (CORS-friendly, no API key)
+    const pad = 0.09; // ~10 km radius
+    const viewbox = `${lng - pad},${lat + pad},${lng + pad},${lat - pad}`;
+    const hospitalUrl =
+      `https://nominatim.openstreetmap.org/search?format=json&limit=10&addressdetails=1` +
+      `&q=hospital&viewbox=${viewbox}&bounded=1`;
+    const hospitalPromise = fetchJson(hospitalUrl, { headers: { Accept: 'application/json' } }, 10000)
+      .then((list) => {
         let best = null;
-        for (const el of els) {
-          const hLat = el.lat ?? el.center?.lat;
-          const hLng = el.lon ?? el.center?.lon;
-          const name = el.tags?.name;
-          if (hLat == null || hLng == null || !name) continue;
+        for (const el of Array.isArray(list) ? list : []) {
+          const hLat = Number(el.lat);
+          const hLng = Number(el.lon);
+          const name = el.name || el.display_name?.split(',')[0];
+          if (!Number.isFinite(hLat) || !Number.isFinite(hLng) || !name) continue;
           const dist = haversineKm(lat, lng, hLat, hLng);
           if (!best || dist < best.distanceKm) {
-            const addrParts = [
-              el.tags?.['addr:housenumber'],
-              el.tags?.['addr:street'],
-              el.tags?.['addr:suburb'],
-              el.tags?.['addr:city'],
-            ].filter(Boolean);
             best = {
               name,
-              address: el.tags?.['addr:full'] || addrParts.join(', ') || `${hLat.toFixed(5)}, ${hLng.toFixed(5)}`,
-              phone: el.tags?.phone || el.tags?.['contact:phone'] || '',
+              address: el.display_name || `${hLat.toFixed(5)}, ${hLng.toFixed(5)}`,
+              phone: el.extratags?.phone || el.extratags?.['contact:phone'] || '',
               distanceKm: Number(dist.toFixed(1)),
               mapsUrl: `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${hLat},${hLng}`,
             };

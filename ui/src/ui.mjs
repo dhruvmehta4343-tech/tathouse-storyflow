@@ -112,7 +112,7 @@ export function selectInput(name, list, value, attrsOrOpts = '', maybeOpts) {
   const asObject = attrsOrOpts !== null && typeof attrsOrOpts === 'object';
   const attrs = asObject ? '' : attrsOrOpts;
   const opts = asObject ? attrsOrOpts : maybeOpts;
-  return html(`<select name="${esc(name)}" ${attrs}>${options(list, value, opts)}</select>`);
+  return html(`<select name="${esc(name)}" ${attrs}>${unwrap(options(list, value, opts))}</select>`);
 }
 export const textareaInput = (name, value, rows = 4, attrs = '') =>
   html(`<textarea name="${esc(name)}" rows="${rows}" ${attrs}>${esc(value ?? '')}</textarea>`);

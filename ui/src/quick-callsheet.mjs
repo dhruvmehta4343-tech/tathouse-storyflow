@@ -108,7 +108,7 @@ export async function openQuickCallSheetModal(ctx = {}) {
     title: 'Quick Call Sheet',
     wide: true,
     bodyHTML: h`
-      <p class="muted" style="margin-top:0">Only <b>Project name</b> and <b>Location</b> are required. Paste a Google Maps link or type an address to auto-fetch weather, next-day forecast, sunrise/sunset, and the nearest hospital. Scenes are optional.</p>
+      <p class="muted" style="margin-top:0">Only <b>Project name</b> and <b>Location</b> are required. You can tap <b>Print / Save PDF</b> straight away without saving or creating a project, and scenes are completely optional.</p>
 
       <div class="field-row">
         ${field('Existing project (autofill)', selectInput('project_id', projectOptions, activeProj ? String(activeProj.id) : '', { blank: '— Standalone / New Brand —' }))}

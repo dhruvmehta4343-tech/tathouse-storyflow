@@ -340,8 +340,24 @@
   .view { padding: 14px 12px 20px; }
   .cols-2 { grid-template-columns: minmax(0, 1fr); }
 
-  /* Modals go near full-screen on phones. */
-  .modal, .modal.wide { width: 100%; max-width: 680px; max-height: calc(100vh - 16px); }
+  /* Modals go near full-screen on phones with thumb-friendly tap targets. */
+  .modal, .modal.wide {
+    width: calc(100vw - 12px);
+    max-width: 680px;
+    max-height: calc(100dvh - 12px);
+    border-radius: 10px;
+  }
+  .modal-body { padding: 14px 12px; }
+  .modal-foot { flex-wrap: wrap; gap: 8px; padding: 10px 12px; position: sticky; bottom: 0; background: var(--panel); }
+  .modal-foot .btn { flex: 1 1 auto; justify-content: center; min-height: 42px; }
+  .modal input, .modal select, .modal textarea {
+    font-size: 16px;
+    min-height: 44px;
+    padding: 10px 11px;
+  }
+  .modal input[type="checkbox"], .modal input[type="radio"] { min-height: 0; width: 18px; height: 18px; padding: 0; }
+  .modal textarea { min-height: 82px; }
+  .modal .field-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 
 @media (max-width: 480px) {
