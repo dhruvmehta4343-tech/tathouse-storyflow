@@ -465,21 +465,32 @@ create policy activity_notifications_select on public.activity_notifications
   for select to authenticated
   using (can_view_project(project_id));
 
+create or replace function public.guard_activity_immutable() returns trigger
+language plpgsql as $$
+begin
+  if new.project_id is distinct from old.project_id
+     or new.actor_id is distinct from old.actor_id
+     or new.actor_email is distinct from old.actor_email
+     or new.event_type is distinct from old.event_type
+     or new.title is distinct from old.title
+     or new.description is distinct from old.description
+     or new.metadata is distinct from old.metadata
+     or new.created_at is distinct from old.created_at then
+    raise exception 'activity notification fields are immutable';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_guard_activity_immutable on public.activity_notifications;
+create trigger trg_guard_activity_immutable
+  before update on public.activity_notifications
+  for each row execute function public.guard_activity_immutable();
+
 drop policy if exists activity_notifications_update on public.activity_notifications;
 create policy activity_notifications_update on public.activity_notifications
   for update to authenticated
   using (can_view_project(project_id))
-  with check (
-    can_view_project(project_id)
-    and new.project_id = old.project_id
-    and new.actor_id is not distinct from old.actor_id
-    and new.actor_email = old.actor_email
-    and new.event_type = old.event_type
-    and new.title = old.title
-    and new.description = old.description
-    and new.metadata = old.metadata
-    and new.created_at = old.created_at
-  );
+  with check (can_view_project(project_id));
 
 -- ── Realtime ─────────────────────────────────────────────────────────────
 -- Unchanged columns are only sent in UPDATE events when the replica identity
