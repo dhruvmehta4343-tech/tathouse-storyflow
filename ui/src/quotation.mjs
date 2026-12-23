@@ -7,6 +7,7 @@
 import { query, copyText } from './db.mjs';
 import { state } from './store.mjs';
 import { printDocument } from './doc-print.mjs';
+import { docBrandLockup, getBrandLogo, setBrandLogo, readFileAsDataUrl } from './brand.mjs';
 import {
   h, html, joinHtml, openModal, toast, field, textInput, selectInput, textareaInput,
   int, num, fmtMoney, fmtDate,
@@ -80,6 +81,7 @@ function buildQuoteDoc(q) {
     <article class="doc">
       <header class="doc-top">
         <div>
+          ${docBrandLockup(q.brand_logo || '', q.client_name || '')}
           <h1>${q.agency_name || 'TAThouse'}</h1>
           <div class="doc-sub">Quotation / Estimate${q.agency_gst ? ` · GSTIN: ${q.agency_gst}` : ''}</div>
           ${q.agency_address ? h`<div class="doc-sub">${q.agency_address}</div>` : html('')}
@@ -156,6 +158,7 @@ export async function openQuotationModal(ctx = {}, existingQuote = null) {
         client_name: activeProj?.client_or_brand || '',
         client_gst: '',
         client_contact: '',
+        brand_logo: getBrandLogo(activeId),
         gst_enabled: false,
         gst_rate: 18,
         lines: [{ desc: 'Production & Direction Package', qty: 1, unit: 'Flat', rate: 0 }],
@@ -199,6 +202,15 @@ export async function openQuotationModal(ctx = {}, existingQuote = null) {
         <div class="field-row">
           ${field('Project / Campaign name', textInput('project_name', qData.project_name, 'placeholder="e.g. Neon Pulse Commercial"'))}
           ${field('Client contact / email', textInput('client_contact', qData.client_contact, 'placeholder="Optional"'))}
+        </div>
+        <div class="field">
+          <label>Client / Brand Logo (optional)</label>
+          <div class="logo-picker">
+            <img class="logo-preview" data-q-brand-preview alt="Brand logo" ${qData.brand_logo ? `src="${qData.brand_logo}"` : 'hidden'}>
+            <input type="file" accept="image/*" data-q-brand-file>
+            <input name="brand_logo" value="${qData.brand_logo || ''}" placeholder="Or paste logo image URL (optional)" style="flex:1 1 180px">
+            <button type="button" class="btn sm ghost" data-q-brand-clear ${qData.brand_logo ? '' : 'hidden'}>Remove</button>
+          </div>
         </div>
       </div>
 
@@ -260,6 +272,7 @@ export async function openQuotationModal(ctx = {}, existingQuote = null) {
     qData.client_gst = q('[name="client_gst"]').value.trim();
     qData.project_name = q('[name="project_name"]').value.trim();
     qData.client_contact = q('[name="client_contact"]').value.trim();
+    qData.brand_logo = q('[name="brand_logo"]').value.trim();
     qData.gst_enabled = q('[name="gst_enabled"]').checked;
     qData.gst_rate = num(q('[name="gst_rate"]').value);
     qData.notes = q('[name="notes"]').value;
@@ -310,12 +323,37 @@ export async function openQuotationModal(ctx = {}, existingQuote = null) {
 
   renderLines();
 
+  function syncBrandPreview(src) {
+    const img = q('[data-q-brand-preview]');
+    const clearBtn = q('[data-q-brand-clear]');
+    if (src) { img.src = src; img.hidden = false; clearBtn.hidden = false; }
+    else { img.hidden = true; clearBtn.hidden = true; }
+  }
+  q('[data-q-brand-file]').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const url = await readFileAsDataUrl(file);
+      q('[name="brand_logo"]').value = url;
+      syncBrandPreview(url);
+    } catch (err) { toast(err.message, 'bad'); }
+  });
+  q('[name="brand_logo"]').addEventListener('input', (e) => syncBrandPreview(e.target.value.trim()));
+  q('[data-q-brand-clear]').addEventListener('click', () => {
+    q('[name="brand_logo"]').value = '';
+    q('[data-q-brand-file]').value = '';
+    syncBrandPreview('');
+  });
+
   q('[name="project_id"]').addEventListener('change', (e) => {
     const p = projects.find((x) => x.id === int(e.target.value));
     if (p) {
       q('[name="client_name"]').value = p.client_or_brand || '';
       q('[name="project_name"]').value = p.title || '';
       qData.currency = p.currency_symbol || '₹';
+      const logo = getBrandLogo(p.id);
+      q('[name="brand_logo"]').value = logo;
+      syncBrandPreview(logo);
       renderLines();
     }
   });
@@ -373,13 +411,14 @@ export async function openQuotationModal(ctx = {}, existingQuote = null) {
     if (!qData.agency_name) { toast('Enter your agency name', 'bad'); q('[name="agency_name"]').focus(); return false; }
     if (!qData.client_name) { toast('Enter the client / vendor name', 'bad'); q('[name="client_name"]').focus(); return false; }
 
-    // Remember agency profile for next time
+    // Remember agency profile and brand logo for reuse across Call Sheets & Quotations
     writeJson(AGENCY_KEY, {
       name: qData.agency_name,
       gst: qData.agency_gst,
       contact: qData.agency_contact,
       address: qData.agency_address,
     });
+    if (qData.project_id) setBrandLogo(qData.project_id, qData.brand_logo);
 
     const all = readJson(QUOTES_KEY, []);
     const idx = all.findIndex((x) => x.id === qData.id);

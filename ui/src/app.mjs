@@ -65,7 +65,7 @@ function renderSidebar() {
     </div>`));
   sidebarEl.innerHTML = unwrap(h`
     <div class="side-brand">
-      <div class="side-logo" aria-hidden="true"></div>
+      <img src="assets/tathouse-mark.svg" alt="TAThouse" class="side-logo">
       <div class="side-name">TATHOUSE StoryFlow<small>Production Management</small></div>
     </div>
     <div class="side-scroll">

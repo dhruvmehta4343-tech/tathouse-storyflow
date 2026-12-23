@@ -3,6 +3,7 @@
  * so every call row is reached through the contact and the shoot day it belongs to. */
 import { query, insert, update } from '../db.mjs';
 import { openQuickCallSheetModal } from '../quick-callsheet.mjs';
+import { docBrandLockup, getBrandLogo } from '../brand.mjs';
 import {
   h, html, unwrap, joinHtml, pageHead, empty, toast, openModal, field, textInput, selectInput,
   textareaInput, collect, badge, optionLabel, STATUS_BADGE,
@@ -132,8 +133,9 @@ export async function render(view, ctx) {
         <article class="doc" id="call-sheet">
           <header class="doc-top">
             <div>
+              ${docBrandLockup(getBrandLogo(project.id), project.client_or_brand || '')}
               <h1>${project.title}</h1>
-              <div class="doc-sub">Call sheet · Day ${day.day_number} of ${days.length} · ${fmtDate(day.shoot_date)}</div>
+              <div class="doc-sub">${getBrandLogo(project.id) && project.client_or_brand ? `TAThouse × ${project.client_or_brand} · ` : ''}Call sheet · Day ${day.day_number} of ${days.length} · ${fmtDate(day.shoot_date)}</div>
             </div>
             <div class="doc-sub call-doc-right">
               <div><b>${fmtDate(day.shoot_date)}</b></div>

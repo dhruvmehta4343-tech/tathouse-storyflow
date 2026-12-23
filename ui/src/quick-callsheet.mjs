@@ -7,6 +7,7 @@ import { query, insert, update } from './db.mjs';
 import { state } from './store.mjs';
 import { lookupLocationIntel } from './geo.mjs';
 import { printDocument } from './doc-print.mjs';
+import { docBrandLockup, getBrandLogo, setBrandLogo, readFileAsDataUrl } from './brand.mjs';
 import {
   h, html, joinHtml, openModal, toast, field, textInput, selectInput, textareaInput,
   collect, int, fmtDate, fmtTime,
@@ -52,8 +53,9 @@ function buildCallSheetDoc(d, scenes, calls) {
     <article class="doc">
       <header class="doc-top">
         <div>
+          ${docBrandLockup(d.brand_logo || '', d.client_or_brand || '')}
           <h1>${d.project_name}</h1>
-          <div class="doc-sub">Call Sheet${d.client_or_brand ? ` · ${d.client_or_brand}` : ''}${d.shoot_date ? ` · ${fmtDate(d.shoot_date)}` : ''}</div>
+          <div class="doc-sub">${d.brand_logo && d.client_or_brand ? `TAThouse × ${d.client_or_brand} · ` : ''}Call Sheet${!d.brand_logo && d.client_or_brand ? ` · ${d.client_or_brand}` : ''}${d.shoot_date ? ` · ${fmtDate(d.shoot_date)}` : ''}</div>
         </div>
         <div class="doc-sub call-doc-right">
           <div><b>${d.shoot_date ? fmtDate(d.shoot_date) : 'Date TBC'}</b></div>
@@ -115,6 +117,15 @@ export async function openQuickCallSheetModal(ctx = {}) {
       <div class="field-row">
         ${field('Brand / Client', textInput('client_or_brand', activeProj?.client_or_brand || '', 'placeholder="Optional"'))}
         ${field('Shoot date', textInput('shoot_date', todayIso(), 'type="date"'))}
+      </div>
+      <div class="field">
+        <label>Brand Logo (optional — shown as TAThouse × Brand on call sheet)</label>
+        <div class="logo-picker">
+          <img class="logo-preview" data-brand-preview alt="Brand logo" hidden>
+          <input type="file" accept="image/*" data-brand-file>
+          <input name="brand_logo" placeholder="Or paste logo image URL (optional)" style="flex:1 1 180px">
+          <button type="button" class="btn sm ghost" data-brand-clear hidden>Remove</button>
+        </div>
       </div>
 
       <div class="form-section">
@@ -193,7 +204,41 @@ export async function openQuickCallSheetModal(ctx = {}) {
   let projectContacts = [];
   let lastLocations = [];
 
+  function syncBrandPreview(src) {
+    const img = q('[data-brand-preview]');
+    const clearBtn = q('[data-brand-clear]');
+    if (src) {
+      img.src = src;
+      img.hidden = false;
+      clearBtn.hidden = false;
+    } else {
+      img.hidden = true;
+      clearBtn.hidden = true;
+    }
+  }
+
+  q('[data-brand-file]').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const url = await readFileAsDataUrl(file);
+      q('[name="brand_logo"]').value = url;
+      syncBrandPreview(url);
+    } catch (err) {
+      toast(err.message, 'bad');
+    }
+  });
+  q('[name="brand_logo"]').addEventListener('input', (e) => syncBrandPreview(e.target.value.trim()));
+  q('[data-brand-clear]').addEventListener('click', () => {
+    q('[name="brand_logo"]').value = '';
+    q('[data-brand-file]').value = '';
+    syncBrandPreview('');
+  });
+
   async function hydrateFromProject(pid) {
+    const savedLogo = getBrandLogo(pid);
+    q('[name="brand_logo"]').value = savedLogo;
+    syncBrandPreview(savedLogo);
     const p = projects.find((x) => x.id === pid);
     if (p) {
       setVal('project_name', p.title);
@@ -304,6 +349,7 @@ export async function openQuickCallSheetModal(ctx = {}) {
 
   function readFormData() {
     const data = collect(root);
+    data.brand_logo = (data.brand_logo || '').trim();
     const chosenSceneIds = new Set([...root.querySelectorAll('input[name="opt_scene"]:checked')].map((el) => int(el.value)));
     const selectedScenes = projectScenes.filter((sc) => chosenSceneIds.has(sc.id));
     return { data, selectedScenes };
@@ -326,6 +372,7 @@ export async function openQuickCallSheetModal(ctx = {}) {
   q('[data-print-cs]').addEventListener('click', () => {
     const { data, selectedScenes } = readFormData();
     if (!validate(data)) return;
+    if (int(data.project_id)) setBrandLogo(int(data.project_id), data.brand_logo);
     printDocument(buildCallSheetDoc(data, selectedScenes, projectContacts));
   });
 
@@ -346,6 +393,7 @@ export async function openQuickCallSheetModal(ctx = {}) {
         });
         pid = newProj.id;
       }
+      if (data.brand_logo) setBrandLogo(pid, data.brand_logo);
 
       // Create or reuse location
       let locId = null;

@@ -277,10 +277,9 @@ table.grid td.gap { width: 1%; }
   background: var(--bg);
   z-index: 50;
 }
-.boot-mark {
-  width: 34px; height: 34px; border-radius: 8px;
-  background: linear-gradient(135deg, var(--tape), var(--tape-hover));
-  box-shadow: 0 0 0 1px var(--hairline), var(--shadow);
+.boot-logo {
+  width: 48px; height: 48px; border-radius: 10px;
+  object-fit: contain;
   animation: pulse 1.3s ease-in-out infinite;
 }
 .boot-text { color: var(--ink-faint); font-size: 13px; }

@@ -5,6 +5,7 @@
 import { query, insert, update, remove, restore, saveText } from '../db.mjs';
 import { projectLink } from '../store.mjs';
 import { openQuotationModal, getSavedQuotes, deleteSavedQuote } from '../quotation.mjs';
+import { docBrandLockup, getBrandLogo } from '../brand.mjs';
 import {
   h, html, joinHtml, unwrap, pageHead, empty, badge, kpi,
   options, openModal, confirmAction, toast, toastUndo,
@@ -49,6 +50,7 @@ export async function render(view, ctx) {
   const savedQuotes = getSavedQuotes(pid);
 
   view.innerHTML = unwrap(joinHtml([
+    h`<div class="print-brand-strip">${docBrandLockup(getBrandLogo(pid), project.client_or_brand || '')}<span>${project.title} · Budget</span></div>`,
     pageHead('Budget', tools, project.title),
     h`<div class="kpi-row">
         ${kpi('Total estimated budget', fmtMoney(totalEst, cur), `${items.length} line${items.length === 1 ? '' : 's'} across ${new Set(items.map((b) => b.department)).size} departments`)}

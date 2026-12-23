@@ -604,3 +604,52 @@ tr.drop-after { box-shadow: inset 0 -2px 0 var(--tape); }
   .quote-line { grid-template-columns: minmax(0, 1fr) 68px 80px; }
   .quote-line .q-amt { text-align: left; }
 }
+
+/* ============ 13. Brand & Printable Logos ============ */
+.doc-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.doc-logo {
+  height: 34px;
+  width: auto;
+  max-width: 140px;
+  object-fit: contain;
+  display: block;
+}
+.doc-logo-brand { max-height: 32px; max-width: 150px; }
+.doc-brand-x {
+  color: var(--doc-sub);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+}
+.print-brand-strip {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px solid var(--print-ink);
+}
+.print-brand-strip .doc-logo { height: 26px; }
+.print-brand-strip span { font-size: 11px; color: var(--print-muted); }
+.logo-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.logo-preview {
+  height: 38px;
+  width: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--doc-bg);
+  object-fit: contain;
+  padding: 2px;
+}
+.logo-picker input[type="file"] { width: auto; max-width: 240px; font-size: 12px; padding: 5px 8px; }
