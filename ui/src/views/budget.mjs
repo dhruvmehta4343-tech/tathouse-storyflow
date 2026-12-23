@@ -4,6 +4,7 @@
 
 import { query, insert, update, remove, restore, saveText } from '../db.mjs';
 import { projectLink } from '../store.mjs';
+import { openQuotationModal, getSavedQuotes, deleteSavedQuote } from '../quotation.mjs';
 import {
   h, html, joinHtml, unwrap, pageHead, empty, badge, kpi,
   options, openModal, confirmAction, toast, toastUndo,
@@ -42,8 +43,10 @@ export async function render(view, ctx) {
       <select data-status aria-label="Status">${options(STATUSES, statusFilter, { blank: 'Any status' })}</select>
       <span class="toolbar-sep"></span>
       <button class="btn sm ghost" data-csv>Export CSV</button>
+      <button class="btn sm go" data-quote>+ Quotation / Bill</button>
       <button class="btn sm primary" data-add>＋ Budget line</button>
     </div>`;
+  const savedQuotes = getSavedQuotes(pid);
 
   view.innerHTML = unwrap(joinHtml([
     pageHead('Budget', tools, project.title),
@@ -57,6 +60,23 @@ export async function render(view, ctx) {
         <div class="panel-title"><b>Budget utilised</b><span class="muted">${fmtMoney(spent, cur)} of ${fmtMoney(totalEst, cur)}</span></div>
         <div style="margin-top:8px">${barSafe(totalEst ? spent / totalEst : 0, variance < 0 ? '' : 'emerald')}</div>
       </div>`,
+    savedQuotes.length ? h`<div class="panel panel-pad no-print" style="margin-bottom:12px">
+        <div class="panel-title" style="margin-bottom:8px"><b>Saved Quotations / Bills</b><span class="muted">${savedQuotes.length} saved</span></div>
+        <div class="quote-saved-list">
+          ${joinHtml(savedQuotes.map((qt) => {
+            const sub = (qt.lines || []).reduce((s, l) => s + num(l.qty) * num(l.rate), 0);
+            const tot = qt.gst_enabled ? sub * (1 + num(qt.gst_rate) / 100) : sub;
+            return h`<div class="quote-saved-row">
+              <span><b>${qt.quote_number}</b> · ${qt.client_name || '—'} <span class="muted">(${qt.status || 'Draft'})</span></span>
+              <div class="btn-row">
+                <span class="mono">${fmtMoney(tot, qt.currency || cur)}</span>
+                <button class="btn sm ghost" data-qedit="${qt.id}">Open / PDF</button>
+                <button class="btn sm danger" data-qdel="${qt.id}">✕</button>
+              </div>
+            </div>`;
+          }))}
+        </div>
+      </div>` : html(''),
     shown.length
       ? joinHtml(group(shown, cur))
       : empty('No budget lines match', 'Add a line, or clear the department and status filters.'),
@@ -68,7 +88,17 @@ export async function render(view, ctx) {
   view.querySelector('[data-dept]')?.addEventListener('change', (e) => setQuery(ctx, { dept: e.target.value }));
   view.querySelector('[data-status]')?.addEventListener('change', (e) => setQuery(ctx, { status: e.target.value }));
   view.querySelector('[data-add]')?.addEventListener('click', () => lineModal(state, null));
+  view.querySelector('[data-quote]')?.addEventListener('click', () => openQuotationModal(ctx));
   view.querySelector('[data-csv]')?.addEventListener('click', exportCsv);
+  view.querySelectorAll('[data-qedit]').forEach((b) => b.addEventListener('click', () => {
+    const found = savedQuotes.find((x) => x.id === b.dataset.qedit);
+    if (found) openQuotationModal(ctx, found);
+  }));
+  view.querySelectorAll('[data-qdel]').forEach((b) => b.addEventListener('click', async () => {
+    deleteSavedQuote(b.dataset.qdel);
+    toast('Quotation removed');
+    await reload();
+  }));
   view.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => {
     lineModal(state, state.items.find((x) => x.id === int(b.dataset.edit)));
   }));
@@ -246,4 +276,5 @@ export async function quickAdd(ctx, action) {
   const view = document.getElementById('view');
   await render(view, ctx);
   if (action === 'item' || action === 'line') lineModal(state, null);
+  if (action === 'quote') openQuotationModal(ctx);
 }

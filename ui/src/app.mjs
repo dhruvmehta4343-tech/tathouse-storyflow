@@ -3,6 +3,8 @@ import { appMeta, query } from './db.mjs';
 import { state, loadProjects, parseRoute, projectLink, currentProject, VIEWS } from './store.mjs';
 import { h, html, unwrap, joinHtml, toast, openModal, collect, field, textInput, selectInput, int } from './ui.mjs';
 import { newProjectModal } from './views/dashboard.mjs';
+import { openQuickCallSheetModal } from './quick-callsheet.mjs';
+import { openQuotationModal } from './quotation.mjs';
 
 const NAV = [
   { group: 'Development', items: ['script', 'breakdown', 'storyboard'] },
@@ -31,6 +33,8 @@ const MODULES = {
 };
 /* Quick Add shortcuts: which view owns the create form for each record type. */
 const QUICK_ADD = [
+  { grp: 'Quick Docs', view: 'call-sheets', action: 'quick-callsheet', label: 'Quick call sheet (Maps + Weather)' },
+  { grp: 'Quick Docs', view: 'budget', action: 'quote', label: 'New quotation / bill (PDF)' },
   { grp: 'Script', view: 'script', action: 'scene', label: 'New scene' },
   { grp: 'Script', view: 'script', action: 'element', label: 'New breakdown element' },
   { grp: 'Camera', view: 'shots', action: 'shot', label: 'New shot' },
@@ -168,6 +172,8 @@ function openQuickAdd() {
   topbarEl.querySelectorAll('.quickadd-menu [data-action]').forEach((row) => row.addEventListener('click', async () => {
     const { view, action } = row.dataset;
     if (action === 'project') { newProjectModal(); return; }
+    if (action === 'quick-callsheet') { openQuickCallSheetModal(context()); return; }
+    if (action === 'quote') { openQuotationModal(context()); return; }
     const module = await MODULES[view]();
     const target = view === 'storyboard' ? 'shots' : view;
     location.hash = projectLink(state.projectId ?? state.projects[0]?.id ?? 1, target);

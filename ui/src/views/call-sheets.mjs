@@ -2,6 +2,7 @@
  * locations, contacts and day_call_times. day_call_times has no project_id of its own,
  * so every call row is reached through the contact and the shoot day it belongs to. */
 import { query, insert, update } from '../db.mjs';
+import { openQuickCallSheetModal } from '../quick-callsheet.mjs';
 import {
   h, html, unwrap, joinHtml, pageHead, empty, toast, openModal, field, textInput, selectInput,
   textareaInput, collect, badge, optionLabel, STATUS_BADGE,
@@ -48,8 +49,8 @@ export async function render(view, ctx) {
   if (!project) return;
   if (!days.length) {
     view.innerHTML = unwrap(h`
-      ${pageHead('Call Sheets', h`<button class="btn primary" data-newday>+ New shoot day</button>`, project.title)}
-      ${empty('No shoot days yet', 'Add a shoot day here, or schedule scenes on the Stripboard and create its call sheet.')}
+      ${pageHead('Call Sheets', h`<div class="btn-row"><button class="btn primary" data-quickcs>+ Quick call sheet</button><button class="btn" data-newday>+ New shoot day</button></div>`, project.title)}
+      ${empty('No shoot days yet', 'Use Quick call sheet to create one in seconds (no scenes required), or schedule scenes on the Stripboard.')}
     `);
     wire(view, ctx, null);
     return;
@@ -79,7 +80,8 @@ export async function render(view, ctx) {
       'Call Sheets',
       h`<div class="filter-row">
           <select data-day aria-label="Shoot day">${joinHtml(days.map((d) => h`<option value="${d.id}" ${d.id === day.id ? 'selected' : ''}>Day ${d.day_number} - ${fmtDate(d.shoot_date)}</option>`))}</select>
-          <button class="btn primary" data-newday>+ New shoot day</button>
+          <button class="btn primary" data-quickcs>+ Quick call sheet</button>
+          <button class="btn" data-newday>+ New shoot day</button>
           <span class="toolbar-sep"></span>
           <button class="btn go" data-print>Export Print-Ready Call Sheet</button>
         </div>`,
@@ -349,6 +351,9 @@ function wire(view, ctx, day) {
   const newDay = q(view, '[data-newday]');
   if (newDay) newDay.addEventListener('click', () => dayModal(ctx));
 
+  const quickCs = q(view, '[data-quickcs]');
+  if (quickCs) quickCs.addEventListener('click', () => openQuickCallSheetModal(ctx));
+
   const form = q(view, '[data-form]');
   if (form && day) {
     form.addEventListener('change', async (e) => {
@@ -421,4 +426,5 @@ async function dayModal(ctx) {
 
 export async function quickAdd(ctx, action) {
   if (action === 'day') await dayModal(ctx);
+  if (action === 'quick-callsheet') await openQuickCallSheetModal(ctx);
 }

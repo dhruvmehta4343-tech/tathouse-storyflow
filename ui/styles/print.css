@@ -105,4 +105,13 @@
   .take-row.circled .tk-num { border: 2pt solid var(--print-ink); }
   .scene-progress { display: grid !important; grid-template-columns: 1fr 1fr; }
   .scene-progress > .panel { border: 1pt solid var(--print-ink); page-break-inside: avoid; }
+
+  /* ---- Portal-printed documents (Quick Call Sheet / Quotation PDF) ---- */
+  .doc-print-portal { display: none; }
+  body.printing-portal > *:not(#doc-print-portal) { display: none !important; }
+  body.printing-portal > #doc-print-portal { display: block !important; width: 100%; }
+}
+
+@media screen {
+  .doc-print-portal { display: none; }
 }
