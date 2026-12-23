@@ -69,7 +69,7 @@ function renderSidebar() {
       <div class="side-name">TATHOUSE StoryFlow<small>Production Management</small></div>
     </div>
     <div class="side-scroll">
-      ${navItem('dashboard', 'Projects')}
+      ${navItem('dashboard', 'Home')}
       ${groups}
     </div>
     <div class="side-foot">

@@ -1,8 +1,10 @@
-/* Projects dashboard: progress bars, shoot dates, quick links, New Project with templates. */
+/* Home hub: quick actions, recent call sheets, recent quotations, updates feed, and projects. */
 import { query, insert, remove, update, transaction } from '../db.mjs';
 import { loadProjects, projectLink } from '../store.mjs';
+import { openQuickCallSheetModal } from '../quick-callsheet.mjs';
+import { openQuotationModal, getSavedQuotes } from '../quotation.mjs';
 import {
-  h, html, unwrap, joinHtml, fmtDate, fmtMoney, fmtNum, pageHead, empty, bar, badge, pill,
+  h, html, unwrap, joinHtml, fmtDate, fmtTime, fmtMoney, fmtNum, pageHead, empty, bar, badge, pill, kpi,
   num, int, openModal, confirmAction, toast, field, textInput, selectInput, collect,
 } from '../ui.mjs';
 
@@ -21,24 +23,70 @@ const metric = (label, value, ratio, kind) => h`<div class="metric">
     <div class="m-top"><span>${label}</span><span class="m-val">${value}</span></div>
     ${bar(ratio, kind)}</div>`;
 
-export async function render(view) {
+export async function render(view, ctx = {}) {
   const projects = await loadProjects();
-  const tools = h`<span class="pill">${projects.length} project${projects.length === 1 ? '' : 's'}</span>
-    <button class="btn primary" data-new>+ New Project</button>`;
+  const reload = () => (ctx.reload ? ctx.reload() : render(view, ctx));
+  const tools = h`<div class="btn-row">
+    <button class="btn go" data-quickcs>+ Quick Call Sheet</button>
+    <button class="btn" data-quickquote>+ Quotation / Bill</button>
+    <button class="btn primary" data-new>+ New Project</button>
+  </div>`;
   if (!projects.length) {
-    view.innerHTML = unwrap(joinHtml([pageHead('Projects', tools), empty('No projects yet', 'Create one to start breaking down a script.')]));
+    view.innerHTML = unwrap(joinHtml([pageHead('Home', tools), empty('No projects yet', 'Start with a Quick Call Sheet, Quotation, or create a project.')]));
     view.querySelector('[data-new]').addEventListener('click', () => newProjectModal());
+    view.querySelector('[data-quickcs]').addEventListener('click', () => openQuickCallSheetModal(ctx));
+    view.querySelector('[data-quickquote]').addEventListener('click', () => openQuotationModal({ ...ctx, reload }));
     return;
   }
   /* Every table is read flat (one select per table, no joins or aggregates) so the
    * static preview can serve the same queries the live database serves. */
-  const [scenes, shots, budget, tasks, days] = await Promise.all([
+  const [scenes, shots, budget, tasks, days, locations] = await Promise.all([
     rows('select * from scenes order by id'),
     rows('select * from shots order by id'),
     rows('select * from budget_items order by id'),
     rows('select * from tasks order by id'),
     rows('select * from shoot_days order by shoot_date, day_number'),
+    rows('select id, name from locations order by id'),
   ]);
+  const projById = new Map(projects.map((p) => [p.id, p]));
+  const locById = new Map(locations.map((l) => [l.id, l]));
+  const savedQuotes = getSavedQuotes();
+  const openTasks = tasks.filter((t) => !t.completed);
+  const recentDays = [...days].sort((a, b) => String(b.shoot_date || '').localeCompare(String(a.shoot_date || '')) || b.id - a.id).slice(0, 5);
+  const recentQuotes = savedQuotes.slice(0, 5);
+  const updates = [];
+  for (const d of recentDays.slice(0, 3)) {
+    const p = projById.get(d.project_id);
+    if (!p) continue;
+    updates.push({
+      tag: 'Call Sheet',
+      tone: 'amber',
+      title: `${p.title} — Day ${d.day_number}`,
+      meta: `${fmtDate(d.shoot_date)} · Call ${fmtTime(d.general_call_time)}${d.weather_summary ? ` · ${d.weather_summary.split('|')[0].trim()}` : ''}`,
+      href: `${projectLink(p.id, 'call-sheets')}?day=${d.id}`,
+    });
+  }
+  for (const qt of recentQuotes.slice(0, 2)) {
+    const sub = (qt.lines || []).reduce((s, l) => s + num(l.qty) * num(l.rate), 0);
+    const tot = qt.gst_enabled ? sub * (1 + num(qt.gst_rate) / 100) : sub;
+    updates.push({
+      tag: 'Quotation',
+      tone: 'emerald',
+      title: `${qt.quote_number} · ${qt.client_name || '—'}`,
+      meta: `${fmtMoney(tot, qt.currency || '₹')} · ${qt.status || 'Draft'}`,
+      quoteId: qt.id,
+    });
+  }
+  for (const t of openTasks.slice(0, 4)) {
+    const p = projById.get(t.project_id);
+    updates.push({
+      tag: t.priority === 'High' ? 'High Priority' : 'Task',
+      tone: t.priority === 'High' ? 'red' : 'blue',
+      title: t.title,
+      meta: `${p?.title || 'Project'}${t.due_date ? ` · due ${fmtDate(t.due_date)}` : ''}`,
+      href: p ? projectLink(p.id, 'tasks') : '#/',
+    });
+  }
   const group = (list) => {
     const map = new Map();
     for (const r of list) {
@@ -111,9 +159,92 @@ export async function render(view) {
     </article>`;
   }));
 
-  view.innerHTML = unwrap(joinHtml([pageHead('Projects', tools), cards]));
+  const summaryKpis = h`<div class="kpi-row">
+    ${kpi('Active Projects', projects.length, `${projects.filter((p) => p.status === 'Production').length} in production`, 'amber')}
+    ${kpi('Call Sheets / Days', days.length, 'Across all projects')}
+    ${kpi('Saved Quotations', savedQuotes.length, savedQuotes.length ? 'Ready to share or print PDF' : 'Create from Quick Add', 'emerald')}
+    ${kpi('Open Tasks', openTasks.length, `${openTasks.filter((t) => t.priority === 'High').length} high priority`, 'blue')}
+  </div>`;
 
-  view.querySelector('[data-new]').addEventListener('click', () => newProjectModal());
+  const recentCallSheetsPanel = h`<section class="panel panel-pad">
+    <div class="home-panel-head">
+      <h3>Recent Call Sheets</h3>
+      <button class="btn sm go" data-quickcs>+ Quick</button>
+    </div>
+    <div class="home-list">
+      ${recentDays.length
+        ? joinHtml(recentDays.map((d) => {
+            const p = projById.get(d.project_id);
+            const loc = locById.get(d.primary_location_id);
+            return h`<a class="home-item" href="${p ? `${projectLink(p.id, 'call-sheets')}?day=${d.id}` : '#/'}">
+              <div class="hi-main">
+                <b>${p?.title || 'Project'} · Day ${d.day_number}</b>
+                <small>${fmtDate(d.shoot_date)} · Call ${fmtTime(d.general_call_time)}${loc ? ` · ${loc.name}` : ''}</small>
+              </div>
+              ${d.nearest_hospital_name ? badge('Ready', 'emerald') : badge('Draft', 'amber')}
+            </a>`;
+          }))
+        : html('<div class="muted" style="font-size:12.5px">No call sheets yet. Tap + Quick to make one in minutes.</div>')}
+    </div>
+  </section>`;
+
+  const recentQuotesPanel = h`<section class="panel panel-pad">
+    <div class="home-panel-head">
+      <h3>Recent Quotations / Bills</h3>
+      <button class="btn sm" data-quickquote>+ Quote</button>
+    </div>
+    <div class="home-list">
+      ${recentQuotes.length
+        ? joinHtml(recentQuotes.map((qt) => {
+            const sub = (qt.lines || []).reduce((s, l) => s + num(l.qty) * num(l.rate), 0);
+            const tot = qt.gst_enabled ? sub * (1 + num(qt.gst_rate) / 100) : sub;
+            return h`<button type="button" class="home-item home-item-btn" data-open-quote="${qt.id}">
+              <div class="hi-main">
+                <b>${qt.quote_number} · ${qt.client_name || '—'}</b>
+                <small>${qt.project_name || 'Standalone'} · ${qt.status || 'Draft'}</small>
+              </div>
+              <span class="mono nowrap">${fmtMoney(tot, qt.currency || '₹')}</span>
+            </button>`;
+          }))
+        : html('<div class="muted" style="font-size:12.5px">No quotations saved yet. Tap + Quote to create a PDF bill.</div>')}
+    </div>
+  </section>`;
+
+  const updatesPanel = h`<section class="panel panel-pad">
+    <div class="home-panel-head">
+      <h3>Recent Updates</h3>
+      <span class="muted" style="font-size:12px">Live studio pulse</span>
+    </div>
+    <div class="home-list">
+      ${updates.length
+        ? joinHtml(updates.map((u) => u.quoteId
+            ? h`<button type="button" class="home-item home-item-btn" data-open-quote="${u.quoteId}">
+                <div class="hi-main"><b>${u.title}</b><small>${u.meta}</small></div>
+                ${badge(u.tag, u.tone)}
+              </button>`
+            : h`<a class="home-item" href="${u.href}">
+                <div class="hi-main"><b>${u.title}</b><small>${u.meta}</small></div>
+                ${badge(u.tag, u.tone)}
+              </a>`))
+        : html('<div class="muted" style="font-size:12.5px">No recent updates yet.</div>')}
+    </div>
+  </section>`;
+
+  view.innerHTML = unwrap(joinHtml([
+    pageHead('Home', tools, 'Production command center — recent call sheets, quotations, updates & projects'),
+    summaryKpis,
+    h`<div class="home-grid">${recentCallSheetsPanel}${recentQuotesPanel}${updatesPanel}</div>`,
+    h`<div class="home-section-label"><h2>Projects</h2><span class="pill">${projects.length} total</span></div>`,
+    h`<div class="project-grid">${cards}</div>`,
+  ]));
+
+  view.querySelectorAll('[data-new]').forEach((b) => b.addEventListener('click', () => newProjectModal()));
+  view.querySelectorAll('[data-quickcs]').forEach((b) => b.addEventListener('click', () => openQuickCallSheetModal(ctx)));
+  view.querySelectorAll('[data-quickquote]').forEach((b) => b.addEventListener('click', () => openQuotationModal({ ...ctx, reload })));
+  view.querySelectorAll('[data-open-quote]').forEach((b) => b.addEventListener('click', () => {
+    const found = savedQuotes.find((x) => x.id === b.dataset.openQuote);
+    if (found) openQuotationModal({ ...ctx, reload }, found);
+  }));
   view.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => newProjectModal(projects.find((p) => p.id === int(b.dataset.edit)))));
   view.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
     const project = projects.find((p) => p.id === int(b.dataset.del));

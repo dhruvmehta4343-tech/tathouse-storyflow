@@ -666,3 +666,47 @@ tr.drop-after { box-shadow: inset 0 -2px 0 var(--tape); }
   padding: 2px;
 }
 .logo-picker input[type="file"] { width: auto; max-width: 240px; font-size: 12px; padding: 5px 8px; }
+
+/* ============ 14. Production Home Hub ============ */
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 14px 0 18px;
+}
+@media (max-width: 1120px) { .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .home-grid { grid-template-columns: minmax(0, 1fr); } }
+.home-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.home-list { display: flex; flex-direction: column; gap: 7px; }
+.home-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 9px 11px;
+  border: 1px solid var(--hairline-soft);
+  border-radius: var(--radius-sm);
+  background: var(--bg-floor);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.home-item:hover { border-color: var(--tape); text-decoration: none; }
+.home-item-btn { font: inherit; }
+.hi-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hi-main b { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hi-main small { font-size: 11.5px; color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 12px;
+}
