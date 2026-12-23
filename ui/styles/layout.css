@@ -333,7 +333,8 @@
   .proj-switch-btn { max-width: 260px; padding: 6px 9px; }
   .proj-switch-btn .p-meta:not(:last-child) { display: none; }
   .top-spacer { flex: 1 1 4px; }
-  #print-btn, .quickadd { flex: none; }
+  #print-btn, .quickadd, .cloud-chip { flex: none; }
+  .cloud-chip .cloud-lbl { display: none; }
   .statusbar { gap: 6px 10px; padding: 6px 10px; font-size: 11px; }
 
   /* Give the content a little more room. */

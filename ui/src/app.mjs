@@ -5,6 +5,7 @@ import { h, html, unwrap, joinHtml, toast, openModal, collect, field, textInput,
 import { newProjectModal } from './views/dashboard.mjs';
 import { openQuickCallSheetModal } from './quick-callsheet.mjs';
 import { openQuotationModal } from './quotation.mjs';
+import { initCloud, cloudChipHtml, wireCloudChip } from './cloud.mjs';
 
 const NAV = [
   { group: 'Development', items: ['script', 'breakdown', 'storyboard'] },
@@ -102,6 +103,7 @@ function renderTopbar() {
       </button>
     </div>
     <div class="top-spacer"></div>
+    ${cloudChipHtml()}
     <button class="btn ghost" id="print-btn" title="Print the current view">Print</button>
     <div class="quickadd">
       <button class="btn primary" id="qa-btn">+ Quick Add</button>
@@ -110,6 +112,7 @@ function renderTopbar() {
   topbarEl.querySelector('#qa-btn').addEventListener('click', openQuickAdd);
   topbarEl.querySelector('#print-btn').addEventListener('click', () => window.print());
   topbarEl.querySelector('#nav-btn').addEventListener('click', () => appEl.classList.toggle('nav-open'));
+  wireCloudChip(topbarEl, toast);
 }
 
 /* Mobile drawer: open from the topbar hamburger, close on scrim / navigation. */
@@ -334,6 +337,7 @@ window.__selfTest = selfTest;
 
 /* ---------------- boot ---------------- */
 (async function start() {
+  try { await initCloud(); } catch { /* keep app usable in local mode */ }
   try { meta = await appMeta(); } catch { meta = { database: 'Postgres', version: '' }; }
   state.route = parseRoute(location.hash);
   window.addEventListener('hashchange', () => route());

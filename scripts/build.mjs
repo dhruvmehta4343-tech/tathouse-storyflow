@@ -60,6 +60,48 @@ function stripWebBridge() {
   console.log('static build: web-bridge script removed — UI runs on preview-data.json');
 }
 
+/* ---------- 1c. Supabase SDK & public build-time config ---------- */
+
+const VENDOR = [['@supabase/supabase-js/dist/umd/supabase.js', 'supabase.js']];
+
+function copyVendor() {
+  const out = path.join(distDir, 'vendor');
+  fs.mkdirSync(out, { recursive: true });
+  for (const [pkg, name] of VENDOR) {
+    const src = path.join(root, 'node_modules', ...pkg.split('/'));
+    if (!fs.existsSync(src)) throw new Error(`vendor build missing: ${pkg} — run npm install`);
+    fs.copyFileSync(src, path.join(out, name));
+  }
+  console.log(`copied ${VENDOR.length} vendor build(s) to ${rel(out)}`);
+}
+
+function readEnv() {
+  const values = {};
+  const file = path.join(root, '.env.local');
+  if (fs.existsSync(file)) {
+    for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+      const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)$/);
+      if (m && m[2].trim() && !line.trim().startsWith('#')) values[m[1]] = m[2].trim().replace(/^["']|["']$/g, '');
+    }
+  }
+  return {
+    url: process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || values.SUPABASE_URL || values.NEXT_PUBLIC_SUPABASE_URL || '',
+    anonKey: process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || values.SUPABASE_ANON_KEY || values.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
+  };
+}
+
+function writeEnvConfig() {
+  const env = readEnv();
+  const out = path.join(distDir, 'env-config.js');
+  fs.writeFileSync(
+    out,
+    'window.SF_ENV = ' + JSON.stringify({ supabaseUrl: env.url, supabaseAnonKey: env.anonKey }, null, 1) + ';\n',
+  );
+  console.log(env.url && env.anonKey
+    ? `supabase settings inlined (${env.url.replace(/^https?:\/\//, '').split('/')[0]})`
+    : 'supabase settings not set — app runs in local preview mode until configured');
+}
+
 /* ---------- 2. check every referenced asset resolves ---------- */
 
 const REF = /(?:href|src)=["']([^"'#]+)["']/gi;
@@ -147,6 +189,8 @@ const staticBuild = process.argv.includes('--static');
 
 try {
   copyUi();
+  copyVendor();
+  writeEnvConfig();
   if (staticBuild) stripWebBridge();
   checkAssets();
   const info = await snapshot();

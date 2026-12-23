@@ -8,6 +8,7 @@ import { query, copyText } from './db.mjs';
 import { state } from './store.mjs';
 import { printDocument } from './doc-print.mjs';
 import { docBrandLockup, getBrandLogo, setBrandLogo, readFileAsDataUrl } from './brand.mjs';
+import { uploadBrandLogoToCloud, syncQuotationToCloud } from './cloud.mjs';
 import {
   h, html, joinHtml, openModal, toast, field, textInput, selectInput, textareaInput,
   int, num, fmtMoney, fmtDate,
@@ -425,6 +426,18 @@ export async function openQuotationModal(ctx = {}, existingQuote = null) {
     if (idx >= 0) all[idx] = { ...qData };
     else all.unshift({ ...qData });
     writeJson(QUOTES_KEY, all);
+
+    // Non-blocking background cloud sync when signed in with Google
+    Promise.resolve().then(async () => {
+      if (qData.brand_logo?.startsWith('data:image/')) {
+        const cloudLogo = await uploadBrandLogoToCloud(qData.project_id || qData.quote_number, qData.brand_logo);
+        if (cloudLogo && cloudLogo !== qData.brand_logo) {
+          qData.brand_logo = cloudLogo;
+          if (qData.project_id) setBrandLogo(qData.project_id, cloudLogo);
+        }
+      }
+      await syncQuotationToCloud(qData);
+    });
     return true;
   }
 
