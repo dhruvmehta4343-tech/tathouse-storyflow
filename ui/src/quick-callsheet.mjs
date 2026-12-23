@@ -9,7 +9,7 @@ import { lookupLocationIntel } from './geo.mjs';
 import { printDocument } from './doc-print.mjs';
 import { docBrandLockup, getBrandLogo, setBrandLogo, readFileAsDataUrl } from './brand.mjs';
 import {
-  h, html, joinHtml, openModal, toast, field, textInput, selectInput, textareaInput,
+  h, html, joinHtml, unwrap, openModal, toast, field, textInput, selectInput, textareaInput,
   collect, int, fmtDate, fmtTime,
 } from './ui.mjs';
 
@@ -276,9 +276,7 @@ export async function openQuickCallSheetModal(ctx = {}) {
 
     q('[data-crew-hint]').textContent = contacts.length ? `${contacts.length} crew/cast found in project` : '';
     q('[data-scenes]').innerHTML = scenes.length
-      ? scenes.map((sc) =>
-          `<label><input type="checkbox" name="opt_scene" value="${sc.id}"> <span><b>Sc ${sc.scene_number}</b> ${sc.location_name || ''}</span></label>`,
-        ).join('')
+      ? unwrap(joinHtml(scenes.map((sc) => h`<label><input type="checkbox" name="opt_scene" value="${sc.id}"> <span><b>Sc ${sc.scene_number}</b> ${sc.location_name || ''}</span></label>`)))
       : '<span class="muted" style="font-size:12.5px">No scenes in this project — call sheet works fine without them.</span>';
   }
 

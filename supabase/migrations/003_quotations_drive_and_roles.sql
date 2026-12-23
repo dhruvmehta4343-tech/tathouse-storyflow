@@ -92,6 +92,21 @@ create trigger trg_profiles_assign_role
   before insert on public.profiles
   for each row execute function public.handle_new_user_role();
 
+-- Prevent self-promotion: authenticated users cannot change their own user_type
+create or replace function public.guard_profile_user_type() returns trigger
+language plpgsql as $$
+begin
+  if new.user_type is distinct from old.user_type and current_setting('role', true) = 'authenticated' then
+    raise exception 'user_type cannot be changed by the user';
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists trg_guard_profile_user_type on public.profiles;
+create trigger trg_guard_profile_user_type
+  before update on public.profiles
+  for each row execute function public.guard_profile_user_type();
+
 -- ── 2. Hybrid storage columns (Brand logo in Supabase Storage; heavy backups in Google Drive) ──
 
 alter table public.projects

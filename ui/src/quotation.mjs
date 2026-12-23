@@ -10,7 +10,7 @@ import { printDocument } from './doc-print.mjs';
 import { docBrandLockup, getBrandLogo, setBrandLogo, readFileAsDataUrl } from './brand.mjs';
 import { uploadBrandLogoToCloud, syncQuotationToCloud } from './cloud.mjs';
 import {
-  h, html, joinHtml, openModal, toast, field, textInput, selectInput, textareaInput,
+  h, html, joinHtml, unwrap, esc, openModal, toast, field, textInput, selectInput, textareaInput,
   int, num, fmtMoney, fmtDate,
 } from './ui.mjs';
 
@@ -282,11 +282,11 @@ export async function openQuotationModal(ctx = {}, existingQuote = null) {
   function renderTotals() {
     const cur = qData.currency || '₹';
     const { subtotal, gstAmount, grandTotal } = calcTotals(qData);
-    q('[data-totals]').innerHTML = `
+    q('[data-totals]').innerHTML = unwrap(h`
       <div class="qt-row"><span>Subtotal</span><span class="mono">${fmtMoney(subtotal, cur)}</span></div>
-      ${qData.gst_enabled ? `<div class="qt-row"><span>GST (${num(qData.gst_rate)}%)</span><span class="mono">${fmtMoney(gstAmount, cur)}</span></div>` : ''}
+      ${qData.gst_enabled ? h`<div class="qt-row"><span>GST (${num(qData.gst_rate)}%)</span><span class="mono">${fmtMoney(gstAmount, cur)}</span></div>` : html('')}
       <div class="qt-row qt-grand"><span>Total</span><span class="mono">${fmtMoney(grandTotal, cur)}</span></div>
-    `;
+    `);
   }
 
   function renderLines() {
@@ -294,11 +294,11 @@ export async function openQuotationModal(ctx = {}, existingQuote = null) {
     const wrap = q('[data-lines]');
     wrap.innerHTML = qData.lines.map((l, i) => `
       <div class="quote-line" data-idx="${i}">
-        <input data-f="desc" value="${String(l.desc || '').replace(/"/g, '&quot;')}" placeholder="Particulars / description">
+        <input data-f="desc" value="${esc(l.desc || '')}" placeholder="Particulars / description">
         <input data-f="qty" type="number" step="any" min="0" value="${num(l.qty)}" placeholder="Qty">
-        <input data-f="unit" value="${String(l.unit || 'Flat').replace(/"/g, '&quot;')}" placeholder="Unit">
+        <input data-f="unit" value="${esc(l.unit || 'Flat')}" placeholder="Unit">
         <input data-f="rate" type="number" step="any" min="0" value="${num(l.rate)}" placeholder="Rate">
-        <span class="q-amt">${fmtMoney(num(l.qty) * num(l.rate), cur)}</span>
+        <span class="q-amt">${esc(fmtMoney(num(l.qty) * num(l.rate), cur))}</span>
         <button type="button" class="btn sm danger" data-del="${i}" aria-label="Remove row">✕</button>
       </div>
     `).join('');
