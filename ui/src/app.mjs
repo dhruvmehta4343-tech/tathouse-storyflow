@@ -6,6 +6,7 @@ import { newProjectModal } from './views/dashboard.mjs';
 import { openQuickCallSheetModal } from './quick-callsheet.mjs';
 import { openQuotationModal } from './quotation.mjs';
 import { initCloud, cloudChipHtml, wireCloudChip } from './cloud.mjs';
+import { openShareAccessModal } from './sharing.mjs';
 
 const NAV = [
   { group: 'Development', items: ['script', 'breakdown', 'storyboard'] },
@@ -104,12 +105,14 @@ function renderTopbar() {
     </div>
     <div class="top-spacer"></div>
     ${cloudChipHtml()}
+    <button class="btn ghost" id="share-btn" title="Share link & access permissions">Share</button>
     <button class="btn ghost" id="print-btn" title="Print the current view">Print</button>
     <div class="quickadd">
       <button class="btn primary" id="qa-btn">+ Quick Add</button>
     </div>`);
   topbarEl.querySelector('#proj-btn').addEventListener('click', openProjectMenu);
   topbarEl.querySelector('#qa-btn').addEventListener('click', openQuickAdd);
+  topbarEl.querySelector('#share-btn').addEventListener('click', () => openShareAccessModal());
   topbarEl.querySelector('#print-btn').addEventListener('click', () => window.print());
   topbarEl.querySelector('#nav-btn').addEventListener('click', () => appEl.classList.toggle('nav-open'));
   wireCloudChip(topbarEl, toast);
